@@ -22,8 +22,17 @@ function audit(id){
  by('graphic').innerHTML='<svg viewBox="0 0 620 182" role="img" aria-label="Observed and forecast lost-time rates by window. Exact values below.">'+[0,10,20,30,40,50].map(v=>'<path d="M'+x(v)+' 16v130" stroke="#cbc2b5"/><text x="'+x(v)+'" y="169" text-anchor="middle" font-size="13">'+v+'%</text>').join('')+groups.map(([name,a,b],i)=>{const y=35+i*43;return '<text x="8" y="'+(y+5)+'" font-size="15">'+name+'</text>'+(a===null?'<text x="117" y="'+(y+5)+'" font-size="14">Outside scope</text>':'<line x1="'+x(a)+'" x2="'+x(b)+'" y1="'+y+'" y2="'+y+'" stroke="#222333" stroke-width="4"/><circle cx="'+x(a)+'" cy="'+y+'" r="8" fill="#623c79"/><path d="M'+x(b)+' '+(y-10)+'l10 10 -10 10 -10 -10z" fill="#00685b" stroke="white"/>')}).join('')+'</svg>';
  by('readout').innerHTML=groups.map(([name,a,b])=>'<li>Days '+name+': '+(a===null?'not in scope':pct(a)+'% actual / '+pct(b)+'% forecast')+'</li>').join('');
  by('csv').disabled=!evidence.length;
+ const cohortRegions=['North','East','South','West'], channels=['Voice','Chat','Email'], shifts=['Day','Evening'], buckets=['Admin','Coaching'];
+ const ranked=evidence.filter(r=>r[9]).sort((a,b)=>b[8]-a[8]);
+ by('cases').innerHTML=ranked.length?'<p class="muted">'+n(ranked.length)+' flagged · showing '+Math.min(8,ranked.length)+'</p>'+ranked.slice(0,8).map(r=>{
+  const observed=pct(100*r[6]/r[5]),forecast=pct(100*r[7]/r[5]);
+  return '<details><summary>'+cohortRegions[r[1]]+' · '+channels[r[2]]+' <b>'+pct(r[8])+' pp</b></summary><p>Days '+windows[r[0]]+' · '+shifts[r[3]]+' · '+buckets[r[4]]+'</p><p>'+observed+'% actual vs '+forecast+'% forecast. Review observed lost-time inputs before changing staffing.</p></details>';
+ }).join(''):'<p>No cohort exceeds this review threshold in the selected scope.</p>';
+ document.querySelectorAll?.('[data-window]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.window===values[0])));
+
 }
 by('scope').addEventListener('change',e=>audit(e.target.id));
 by('scope').addEventListener('reset',()=>setTimeout(()=>audit('reset'),0));
 by('csv').onclick=()=>{const url=URL.createObjectURL(new Blob(['window_zero_based,region,channel,shift,bucket,paid_minutes,actual_lost_minutes,expected_lost_minutes,absolute_error_pp,review\n'+evidence.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='productive-time-holdout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.querySelectorAll?.('[data-window]').forEach(b=>b.addEventListener('click',()=>{by('window').value=b.dataset.window;audit('window');}));
 audit();
