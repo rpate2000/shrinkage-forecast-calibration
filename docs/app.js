@@ -15,7 +15,7 @@ function audit(id){
  const fields=['Actual loss','Forecast loss','Weighted absolute error','Review flags'];
  by('metrics').innerHTML=fields.map((f,i)=>'<div>'+f+' <strong>'+(i===3?n(now[i]):pct(now[i])+'%')+'</strong></div>').join('');
  const which=ids.indexOf(id), title=which>=0?labels[which]+': '+nodes[which].selectedOptions[0].text+' ('+(which<5?'scope filter; different groups may not be directly comparable':'scenario policy')+')':id==='reset'?'Reset to baseline':'Baseline: all holdout windows and cohort forecast';
- by('delta').textContent=title+'. '+now.map((v,i)=>{const fmt=i===3?n:pct,u=i===3?' cohorts':'%',diff=i===3?v-(prior?.[i]??v):+(v-(prior?.[i]??v)).toFixed(2);return fields[i]+' '+(prior?fmt(prior[i])+u+' → ':'')+fmt(v)+u+(prior?(diff?' ('+(diff>0?'+':'')+diff+(i===3?' cohorts':' pp')+')':' (unchanged)'):'');}).join(' · ')+'.';
+ by('delta').textContent=title+'. '+now.map((v,i)=>{const fmt=i===3?n:pct,u=i===3?' cohorts':'%',diff=i===3?v-(prior?.[i]??v):+(Number(pct(v))-Number(pct(prior?.[i]??v))).toFixed(2);return fields[i]+' '+(prior?fmt(prior[i])+u+' → ':'')+fmt(v)+u+(prior?(diff?' ('+(diff>0?'+':'')+diff+(i===3?' cohorts':' pp')+')':' (unchanged)'):'');}).join(' · ')+'.';
  prior=now;
  const groups=windows.map((name,i)=>{const g=evidence.filter(r=>r[0]===i),p=total(g,5);return [name,p?100*total(g,6)/p:null,p?100*total(g,7)/p:null]});
  const x=v=>114+v*9.4;
