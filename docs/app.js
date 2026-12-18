@@ -6,7 +6,8 @@ const windows=['81–95','96–110','111–125'];
 let prior, evidence=[];
 function audit(id){
  const values=nodes.map(e=>e.value),weight=Number(values[5]),cutoff=Number(values[6]);
- evidence=facts.rows.filter(r=>values.slice(0,5).every((v,i)=>v===''||+v===r[i])).map(r=>{
+ const source=facts.rows.filter(r=>values.slice(0,5).every((v,i)=>v===''||+v===r[i]));
+ evidence=source.map(r=>{
   const forecast=r[5]*(r[7]*weight+facts.pooled*(1-weight));
   return [...r.slice(0,7),forecast,100*Math.abs(r[6]-forecast)/r[5],100*Math.abs(r[6]-forecast)/r[5]>cutoff];
  });
@@ -16,6 +17,12 @@ function audit(id){
  by('metrics').innerHTML=fields.map((f,i)=>'<div>'+f+' <strong>'+(i===3?n(now[i]):pct(now[i])+'%')+'</strong></div>').join('');
  const which=ids.indexOf(id), title=which>=0?labels[which]+': '+nodes[which].selectedOptions[0].text+' ('+(which<5?'scope filter; different groups may not be directly comparable':'scenario policy')+')':id==='reset'?'Reset to baseline':'Baseline: all holdout windows and cohort forecast';
  by('delta').textContent=title+'. '+now.map((v,i)=>{const fmt=i===3?n:pct,u=i===3?' cohorts':'%',diff=i===3?v-(prior?.[i]??v):+(Number(pct(v))-Number(pct(prior?.[i]??v))).toFixed(2);return fields[i]+' '+(prior?fmt(prior[i])+u+' → ':'')+fmt(v)+u+(prior?(diff?' ('+(diff>0?'+':'')+diff+(i===3?' cohorts':' pp')+')':' (unchanged)'):'');}).join(' · ')+'.';
+ const scores=[[1,'Cohort rate'],[0,'Blended rate'],[.5,'50/50 blend']].map(([w,label])=>{
+  const gaps=source.map(r=>Math.abs(r[6]-r[5]*(r[7]*w+facts.pooled*(1-w))));
+  return {w,label,err:100*gaps.reduce((a,b)=>a+b,0)/paid,flags:gaps.filter((g,i)=>100*g/source[i][5]>cutoff).length};
+ });
+ const low=Math.min(...scores.map(s=>s.err));
+ by('policies').innerHTML=scores.map(s=>'<button type="button" data-policy="'+s.w+'" aria-pressed="'+(s.w===weight)+'"><span>'+s.label+'</span><strong>'+pct(s.err)+'%</strong><small>'+n(s.flags)+' flags'+(s.err===low?' · lowest error':'')+'</small></button>').join('');
  prior=now;
  const groups=windows.map((name,i)=>{const g=evidence.filter(r=>r[0]===i),p=total(g,5);return [name,p?100*total(g,6)/p:null,p?100*total(g,7)/p:null]});
  const x=v=>114+v*9.4;
@@ -31,6 +38,7 @@ function audit(id){
  document.querySelectorAll?.('[data-window]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.window===values[0])));
 
 }
+by('policies').addEventListener('click',e=>{const b=e.target.closest('[data-policy]');if(!b)return;by('policy').value=b.dataset.policy;audit('policy');document.querySelector('[data-policy="'+b.dataset.policy+'"]')?.focus();});
 by('scope').addEventListener('change',e=>audit(e.target.id));
 by('scope').addEventListener('reset',()=>setTimeout(()=>audit('reset'),0));
 by('csv').onclick=()=>{const url=URL.createObjectURL(new Blob(['window_zero_based,region,channel,shift,bucket,paid_minutes,actual_lost_minutes,expected_lost_minutes,absolute_error_pp,review\n'+evidence.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download='productive-time-holdout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};

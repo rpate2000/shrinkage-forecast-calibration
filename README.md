@@ -33,3 +33,9 @@ Open http://localhost:8000. The acceptance harness exercises baseline, multiple 
 | KPI and operational controls | `docs/app.js`: paid-minute-weighted error, policy sensitivity and review flags |
 | UAT and evidence reconciliation | `acceptance.cjs`: observed checks for scope, policy, parity and reset |
 | Interactive data visualization | `docs/app.js`: fixed-axis paired-point chart with exact textual equivalents and export |
+
+## Dashboard redesign
+
+Three forecast policies can be compared on the same holdout slice. The weighted error and flag counts respond to the scope; choose a policy to update the evidence view.
+
+[Open the updated dashboard](https://rydham-ops-dec18.vercel.app/shrinkage-forecast-calibration/) · [Design notes](docs/design-notes.md)
