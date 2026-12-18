@@ -36,6 +36,6 @@ Open http://localhost:8000. The acceptance harness exercises baseline, multiple 
 
 ## Dashboard redesign
 
-Three forecast policies can be compared on the same holdout slice. The weighted error and flag counts respond to the scope; choose a policy to update the evidence view.
+The decision board leads with three comparable forecast policies, then diagnostics and the exception queue. The scenario rail keeps filters out of the way until needed.
 
-[Open the updated dashboard](https://rydham-ops-dec18.vercel.app/shrinkage-forecast-calibration/) · [Design notes](docs/design-notes.md)
+[Open the redesigned dashboard](https://rydham-ops-dec18.vercel.app/shrinkage-forecast-calibration/) · [Design notes](docs/design-notes.md)

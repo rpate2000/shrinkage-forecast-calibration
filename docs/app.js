@@ -22,7 +22,8 @@ function audit(id){
   return {w,label,err:100*gaps.reduce((a,b)=>a+b,0)/paid,flags:gaps.filter((g,i)=>100*g/source[i][5]>cutoff).length};
  });
  const low=Math.min(...scores.map(s=>s.err));
- by('policies').innerHTML=scores.map(s=>'<button type="button" data-policy="'+s.w+'" aria-pressed="'+(s.w===weight)+'"><span>'+s.label+'</span><strong>'+pct(s.err)+'%</strong><small>'+n(s.flags)+' flags'+(s.err===low?' · lowest error':'')+'</small></button>').join('');
+ const high=Math.max(...scores.map(s=>s.err));
+ by('policies').innerHTML=scores.map(s=>'<button type="button" data-policy="'+s.w+'" aria-pressed="'+(s.w===weight)+'"><span>'+s.label+'</span><strong>'+pct(s.err)+'%</strong><span class="error-track" aria-hidden="true"><i style="--share:'+((high>0)?Math.round(100*s.err/high):0)+'%"></i></span><small>'+n(s.flags)+' flags'+(s.err===low?' · lowest error':'')+'</small></button>').join('');
  prior=now;
  const groups=windows.map((name,i)=>{const g=evidence.filter(r=>r[0]===i),p=total(g,5);return [name,p?100*total(g,6)/p:null,p?100*total(g,7)/p:null]});
  const x=v=>114+v*9.4;
